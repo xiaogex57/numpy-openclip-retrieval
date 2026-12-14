@@ -1,0 +1,11 @@
+queries per condition: 10
+condition          pool  hit1  hit3    MRR  mean_gap
+both_i2t            10    10    10 1.0000 +0.16727
+both_t2i            10    10    10 1.0000 +0.16253
+caption_i2t         10    10    10 1.0000 +0.16794
+caption_t2i         10    10    10 1.0000 +0.16575
+headline_i2t        10     8     9 0.8533 +0.05229
+headline_t2i        10     6     9 0.7417 +0.04327
+pool30_i2t          30    10    10 1.0000 +0.13972
+pool50_i2t          50    10    10 1.0000 +0.13396
+pool100_i2t        100    10    10 1.0000 +0.12661

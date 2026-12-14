@@ -1,0 +1,131 @@
+{
+  "environment": {
+    "os": "macOS-14.5-arm64-arm-64bit",
+    "python": "3.12.16",
+    "numpy": "2.2.6",
+    "pillow": "11.2.1",
+    "blas": "accelerate"
+  },
+  "metrics": {
+    "ids": {
+      "shape": [
+        10,
+        77
+      ],
+      "maximum": 0.0,
+      "mean": 0.0,
+      "changed": 0,
+      "count": 770
+    },
+    "image": {
+      "shape": [
+        10,
+        512
+      ],
+      "maximum": 2.7567148208618164e-07,
+      "mean": 4.139635736422065e-08,
+      "changed": 4978,
+      "count": 5120,
+      "norm_error": 8.44287884049777e-08,
+      "tolerance_fraction": 0.004736086819320917
+    },
+    "text": {
+      "shape": [
+        10,
+        512
+      ],
+      "maximum": 1.9371509552001953e-07,
+      "mean": 3.6625685639890546e-08,
+      "changed": 4977,
+      "count": 5120,
+      "norm_error": 5.304788119886439e-08,
+      "tolerance_fraction": 0.0031431589741259813
+    },
+    "scores": {
+      "shape": [
+        10,
+        10
+      ],
+      "maximum": 5.517090492235255e-07,
+      "mean": 1.8120139469501863e-07,
+      "changed": 100,
+      "count": 100
+    },
+    "batch": {
+      "shape": [
+        2,
+        512
+      ],
+      "maximum": 0.0,
+      "mean": 0.0,
+      "changed": 0,
+      "count": 1024
+    },
+    "flat_patch": {
+      "shape": [
+        2,
+        49,
+        3072
+      ],
+      "maximum": 3.811972975730896,
+      "mean": 1.042298808488972,
+      "changed": 299608,
+      "count": 301056
+    },
+    "flat_output": {
+      "shape": [
+        2,
+        512
+      ],
+      "maximum": 0.18423185870051384,
+      "mean": 0.029771881004961642,
+      "changed": 1024,
+      "count": 1024
+    },
+    "fixed_patch": {
+      "shape": [
+        2,
+        49,
+        3072
+      ],
+      "maximum": 0.0,
+      "mean": 0.0,
+      "changed": 0,
+      "count": 301056
+    },
+    "fixed_output": {
+      "shape": [
+        2,
+        512
+      ],
+      "maximum": 2.384185791015625e-07,
+      "mean": 4.330230396476509e-08,
+      "changed": 991,
+      "count": 1024
+    },
+    "projection": {
+      "shape": [
+        2,
+        49,
+        768
+      ],
+      "maximum": 4.328358679472899e-05,
+      "mean": 1.261835976805733e-06,
+      "changed": 75264,
+      "count": 75264
+    },
+    "loss": {
+      "scale": 100.00000762939453,
+      "i2t": 1.2267901441728859e-05,
+      "t2i": 1.3577796761428558e-05,
+      "actual": 1.2921942248535493e-05,
+      "independent": 1.2922849101578708e-05,
+      "error": 9.068530432152427e-10
+    },
+    "reversed": {
+      "actual": 22.50793452228386,
+      "independent": 22.507938150629258,
+      "error": 3.62834539657797e-06
+    }
+  }
+}

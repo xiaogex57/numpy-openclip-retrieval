@@ -1,0 +1,14 @@
+$ python test.py --check
+PASS: image/text embeddings agree with teacher FP32 reference
+PASS: symmetric CLIP loss = 1.2921942248535493e-05
+T2I-01 PASS For Naomi Watts, Art Is Like a Tattoo. She Explains How.
+T2I-02 PASS Celebrating America, Scoop by Frosty Scoop
+T2I-03 PASS Was Mary Todd Lincoln Driven 'Mad' by a Vitamin Deficiency?
+T2I-04 PASS Millennial Moms-to-Be Don't Hide the Bump
+T2I-05 PASS Using the Airbnb Model to Protect the Environment
+I2T-01 PASS The Athletic Lays Off 8 Percent of Staff
+I2T-02 PASS Weekend Auto Calendar: Pebble, Pebble Everywhere
+I2T-03 PASS In Chengdu, Finding Peace in Parks and Heat in Cuisine
+I2T-04 PASS Met Museum Plans Michelangelo Exhibition
+I2T-05 PASS Preserving the Past for Museum Visitors of the Future
+Passed 10/10 curated examples; 10 candidates; this is not dataset accuracy.

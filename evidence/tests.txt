@@ -1,0 +1,17 @@
+test_both_loss_directions_and_mismatched_pairs (__main__.Checks.test_both_loss_directions_and_mismatched_pairs) ... ok
+test_causal_prefix_is_independent_of_future (__main__.Checks.test_causal_prefix_is_independent_of_future) ... ok
+test_first_eot_and_padding_invariance (__main__.Checks.test_first_eot_and_padding_invariance) ... ok
+test_heads_preserve_batch_token_channel (__main__.Checks.test_heads_preserve_batch_token_channel) ... ok
+test_identical_items_have_log_batch_loss (__main__.Checks.test_identical_items_have_log_batch_loss) ... ok
+test_invalid_pairs (__main__.Checks.test_invalid_pairs) ... ok
+test_missing_eot (__main__.Checks.test_missing_eot) ... ok
+test_patch_contents_all_positions (__main__.Checks.test_patch_contents_all_positions) ... ok
+test_rectangular_similarity (__main__.Checks.test_rectangular_similarity) ... ok
+test_stable_softmax_with_extreme_scores (__main__.Checks.test_stable_softmax_with_extreme_scores) ... ok
+test_stable_ties (__main__.Checks.test_stable_ties) ... ok
+test_tokenizer_bounds_and_empty_input (__main__.Checks.test_tokenizer_bounds_and_empty_input) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.297s
+
+OK
