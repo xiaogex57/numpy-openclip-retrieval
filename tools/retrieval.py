@@ -1,4 +1,4 @@
-"""Paired retrieval, controlled ablations and deterministic extra captions."""
+"""比较双向检索、单独使用图注或标题、按固定顺序增加候选文本等实验条件。"""
 import argparse
 import csv
 import hashlib
@@ -18,7 +18,7 @@ def clean(text):
 
 
 def distractors(gallery, count=90):
-    """Fixed sampling order independent of similarity, deduplicated by ID and text."""
+    """根据文章编号的哈希值确定取样顺序，按编号和文本去重，避免用相似度筛选候选项。"""
     with (ROOT / 'data.csv').open(encoding='utf-8-sig', newline='') as f:
         records = list(csv.DictReader(f))
     ids = {r['article_id'] for r in gallery}
@@ -38,7 +38,7 @@ def distractors(gallery, count=90):
 
 
 def evaluate(scores, rank, n):
-    """Queries on rows, correct answer in column i. Extra candidates come last."""
+    """每行对应一次查询，第 i 行的正确答案在第 i 列。额外的干扰项排在原候选之后。"""
     cases = []
     for i, row in enumerate(scores):
         order = [int(j) for j in rank(row)]
@@ -76,7 +76,7 @@ def run(lab):
     result['ids'].extend(r['article_id'] for r in extra)
     batches = [model.encode_text([r['text'] for r in extra[i:i+n]])
                for i in range(0, len(extra), n)]
-    # Retain the exact same first ten scores to isolate candidate competition.
+    # 保留前十个候选的原始分数，只增加新的竞争项，便于比较扩大候选范围的影响。
     full = np.concatenate([np.array(result['experiments']['both_i2t']['scores'], dtype='float32')]
                           + [model.similarity(lab.images, b) for b in batches], axis=1)
     for k in (30, 50, 100):

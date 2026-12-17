@@ -1,4 +1,4 @@
-"""Recover exactly the course assets listed in assets.json, never Python code."""
+"""只恢复 assets.json 中列出的课程资源，保留当前项目的 Python 源码。"""
 import argparse
 import hashlib
 import json
@@ -16,7 +16,7 @@ def digest(path):
 
 
 def restore(archive, root, manifest):
-    # Check every existing destination before installing any file.
+    # 写入前先检查所有目标路径和已有文件，避免覆盖本地修改。
     missing = []
     for name, checksum in manifest.items():
         target = root / name
@@ -31,7 +31,7 @@ def restore(archive, root, manifest):
         return
     if archive is None:
         raise ValueError(f"missing {missing[0]}. Pass the path to Python_Final_Project.zip.")
-    # Only copy known files. A failed digest leaves the working tree unchanged.
+    # 仅解压清单中的文件到临时目录。全部通过摘要校验后，才把文件移到项目中。
     with zipfile.ZipFile(archive) as z, tempfile.TemporaryDirectory(dir=root) as tmp:
         names = z.namelist()
         roots = [n[:-len('openclip.npz')] for n in names

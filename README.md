@@ -43,15 +43,21 @@ python test.py --interactive
 
 ## 代码导读
 
-| 位置 | 完成的计算 |
-| --- | --- |
-| [image_encoder.py](image_encoder.py) 01–02 | 按网格从左到右、从上到下切出 49 个图块，块内按通道、高、宽排列。将各词元的通道拆成宽度为 64 的头。 |
-| 同文件 03–04 | Q/K/V 投影、缩放点积、可选因果掩码、逐行稳定 softmax、合头、预归一化和两次残差。 |
-| 同文件 05–06 | 线性映射图块、插入 CLS、加位置编码，经过 12 层后取 CLS 投影到 512 维并做 L2 归一化。 |
-| [text_encoder.py](text_encoder.py) 07 | 12 层因果注意力，取首个 EOT，再投影和归一化。 |
-| [clip.py](clip.py) 08–09 | 计算图像乘文本转置的余弦矩阵，按行及列分别计算交叉熵后取平均。 |
+点击练习编号可直接查看对应的代码和中文注释。标有 `[TODO-XX]` 的步骤是补全内容，其余步骤由课程提供。
 
-课程提供的 [preprocess_image.py](preprocess_image.py)、[preprocess_text.py](preprocess_text.py) 和 [test.py](test.py) 保持原样。参考数组只在验证阶段参与比较，不能作为模型输出。调试时不要给 python 添加 -O 参数，以免关闭课程脚本中的断言。
+| 练习 | 代码位置 | 完成的计算 |
+| --- | --- | --- |
+| [TODO-01](image_encoder.py#L167-L176) | `ImageEncoder.patchify` | 重排图块的行列和通道，按顺序切出 49 个图块。 |
+| [TODO-02](image_encoder.py#L38-L44) | `MultiHeadAttention.split_heads` | 每 64 维分成一个头，让每个头独立比较各个位置。 |
+| [TODO-03](image_encoder.py#L46-L96) | `MultiHeadAttention.__call__` | 用 Q 和 K 算分，经缩放和稳定的 softmax 得到权重，对 V 加权求和，再合并各头。 |
+| [TODO-04](image_encoder.py#L128-L152) | `TransformerBlock.__call__` | 先归一化再计算注意力和前馈网络，各通过一次残差连接更新输入。 |
+| [TODO-05](image_encoder.py#L178-L194) | `ImageEncoder.embed` | 投影图块，插入 CLS，加入位置编码。 |
+| [TODO-06](image_encoder.py#L196-L222) | `ImageEncoder.__call__` | 经过 12 层后取 CLS，投影到 512 维并做 L2 归一化。 |
+| [TODO-07](text_encoder.py#L24-L63) | `TextEncoder.__call__` | 运行 12 层因果注意力，取首个 EOT 的特征并投影。 |
+| [TODO-08](clip.py#L34-L40) | `CLIP.similarity` | 将归一化的图像矩阵乘以文本矩阵的转置，得到所有图文对的余弦相似度。 |
+| [TODO-09](clip.py#L42-L76) | `CLIP.contrastive_loss` | 分别计算图找文与文找图的交叉熵，取平均值。 |
+
+课程提供的 [图像预处理](preprocess_image.py)、[文本预处理](preprocess_text.py) 和 [测试入口](test.py) 仅将注释和说明改为中文，执行逻辑保持原样。参考数组只在验证阶段参与比较，不能作为模型输出。调试时不要给 Python 添加 `-O` 参数，以免关闭课程脚本中的断言。
 
 ## 复核与对照实验
 

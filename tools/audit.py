@@ -1,4 +1,4 @@
-"""Independent numerical checks and an isolated patch-order fault injection."""
+"""独立核对数值，并临时改用错误的切图顺序，测量像素错位对编码结果的影响。"""
 import argparse
 import json
 import math
@@ -24,7 +24,7 @@ def difference(actual, target):
 
 
 def directional(a, b, scale):
-    """Scalar FP64 check, without reusing similarity or the training objective."""
+    """用双精度标量逐对复算单向损失，独立于项目中的相似度函数和损失函数。"""
     terms = []
     for i, row in enumerate(a):
         values = [scale * math.fsum(float(x)*float(y) for x, y in zip(row, col)) for col in b]
@@ -61,7 +61,7 @@ def numerics(lab):
     metrics['batch'] = difference(batch, images[:2])
     np.testing.assert_allclose(batch, images[:2], rtol=5e-4, atol=5e-5)
 
-    # A shape-correct but spatially wrong implementation. No files are modified.
+    # 先逐块切片作为基准，再临时改成直接展平。两种输出形状相同，但后者会混入相邻图块的像素。
     ref_patches = np.stack([pixels[:, :, r:r+32, c:c+32].reshape(2, -1)
                             for r in range(0, 224, 32) for c in range(0, 224, 32)], axis=1)
     def flat(x):
@@ -72,7 +72,7 @@ def numerics(lab):
     np.testing.assert_array_equal(visual.patchify(pixels), ref_patches)
     metrics['fixed_patch'] = difference(visual.patchify(pixels), ref_patches)
     metrics['fixed_output'] = difference(batch, truth_i[:2])
-    # Same FP32 inputs, explicitly changing the accumulation precision only.
+    # 两边用相同的原始单精度数据，比较矩阵乘法在单精度与双精度下的结果。
     w = visual.patch_weight
     p = visual.patchify(pixels)
     metrics['projection'] = difference(p @ w.T, p.astype('float64') @ w.astype('float64').T)
@@ -84,8 +84,8 @@ def numerics(lab):
                            independent=(i2t+t2i)/2, error=abs(loss-(i2t+t2i)/2))
     if not math.isclose(loss, (i2t+t2i)/2, rel_tol=1e-5, abs_tol=1e-7):
         raise AssertionError(metrics['loss'])
-    # A second, deliberately mismatched pairing prevents tiny losses from
-    # concealing a missing row or column term.
+    # 正确配对时损失接近零，漏算一个方向也可能不明显。
+    # 再反转文本顺序制造错配，用独立计算的结果检查两个方向是否都参与了平均。
     shuffled = texts[::-1]
     expected = (directional(images, shuffled, scale) + directional(shuffled, images, scale))/2
     actual = float(model.contrastive_loss(images, shuffled))

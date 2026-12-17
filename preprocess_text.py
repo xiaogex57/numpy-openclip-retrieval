@@ -5,7 +5,7 @@ import numpy as np
 
 class PreprocessText:
     def __init__(self, merges):
-        """Provided: the original 49,408-token OpenCLIP byte-level BPE vocabulary."""
+        """课程提供。根据合并规则构建 OpenCLIP 原始的字节级 BPE 词表，共 49408 个词元。"""
         values = list(range(33, 127)) + list(range(161, 173)) + list(range(174, 256))
         codes = values.copy()
         extra = 0
@@ -25,7 +25,7 @@ class PreprocessText:
         self.cache = {'<start_of_text>': '<start_of_text>', '<end_of_text>': '<end_of_text>'}
 
     def clean(self, text):
-        """Provided: normalize ordinary Unicode, HTML, curly quotes and ligatures."""
+        """课程提供。还原 HTML 转义字符，统一 Unicode 表示、引号、连字、空白和大小写。"""
         text = html.unescape(html.unescape(text))
         c1 = {code: bytes([code]).decode('cp1252', errors='ignore') for code in range(128, 160)}
         text = text.translate(c1)
@@ -39,9 +39,9 @@ class PreprocessText:
         return ' '.join(text.split()).lower()
 
     def tokenize(self, text):
-        """Provided: Unicode letters, single digits, contractions and punctuation.
-        Equivalent lexical grouping to CLIP's Unicode regex, without regex/ftfy.
-        Normal Unicode input is supported, including Chinese and emoji.
+        """课程提供。按 Unicode 字符类别拆分连续字母、单个数字、英文缩写和标点。
+        逐字符处理特殊标记和英文缩写，无需安装 regex 或 ftfy。
+        输入可以包含中文、表情符号等 Unicode 字符。
         """
         parts, index = [], 0
         while index < len(text):
@@ -67,7 +67,7 @@ class PreprocessText:
         return parts
 
     def bpe(self, token):
-        """Provided: repeatedly merge the adjacent pair with the lowest BPE rank."""
+        """课程提供。反复合并优先级最高的相邻符号对，BPE 排名数值越小，优先级越高。"""
         if token in self.cache:
             return self.cache[token].split()
         word = tuple(token[:-1]) + (token[-1] + '</w>',)
@@ -89,7 +89,7 @@ class PreprocessText:
         return list(word)
 
     def token_ids(self, text):
-        """Provided: UTF-8 bytes -> reversible Unicode symbols -> BPE -> token IDs."""
+        """课程提供。将 UTF-8 字节映射为可逆的 Unicode 符号，做 BPE 分词，再查词表得到编号。"""
         ids = []
         for token in self.tokenize(self.clean(text)):
             encoded = ''.join(self.byte_encoder[b] for b in token.encode('utf-8'))
@@ -97,22 +97,22 @@ class PreprocessText:
         return ids
 
     def __call__(self, article):
-        """Accept a free text string, a list of strings, or a caption/headline dict."""
+        """课程提供。接受单段文字、字符串列表或含图注和标题的字典。字典按图注在前、标题在后的顺序拼接。"""
         if isinstance(article, dict):
             article = ' '.join(str(article.get(key, '')) for key in ('caption', 'headline'))
         return self.encode([article] if isinstance(article, str) else article)
 
     def encode(self, texts):
-        """Provided: Build the real OpenCLIP BPE input, not the tiny lab vocabulary.
-        Input: list of B arbitrary Unicode strings. Output: int64 IDs [B,77].
-        Step 1: Build B rows of 77 zeros with lists and np.array(...,dtype="int64"); PAD is 0.
-        Step 2: For each string, call the provided self.token_ids(text).
-        Step 3: Prepend SOT=49406, append EOT=49407 to the resulting BPE IDs.
-        Step 4: If length exceeds 77, keep the first 77 and set the final ID to EOT.
-        Step 5: Write this sequence into the corresponding row, leaving padding 0.
-        Return only tokens; the original text tower uses a causal mask, not a
-        padding mask. EOT is the largest ID, so a basic loop can locate the first EOT.
-        Do not use whitespace splitting, a train-only vocabulary, or CLS=2/SEP=3.
+        """课程提供。使用与模型权重配套的 OpenCLIP BPE 词表，把一批文本转换为编号序列。
+        输入是 B 个 Unicode 字符串，输出是形状 [B,77] 的 int64 数组。
+        第 1 步　每条文本预留 77 个位置，初值为 0，未写入的位置保留为填充符。
+        第 2 步　逐条调用 self.token_ids(text)，取得 BPE 词元编号。
+        第 3 步　在开头加起始标记 SOT（49406），在结尾加结束标记 EOT（49407）。
+        第 4 步　超过 77 个位置时截断，并把最后一个保留的位置设成 EOT。
+        第 5 步　将序列写入当前行，剩余位置继续保留 0。
+        文本编码器使用因果掩码，EOT 看不到后面的填充位置，无需另传填充掩码。
+        编码器会查找首个 EOT，不能把第 77 个位置一律当作句末。
+        按空格拆词或自行更换特殊标记的编号，都会破坏与原词表的对应关系。
         """
         tokens = np.array([[0] * 77 for text in texts], dtype='int64')
         for index, text in enumerate(texts):

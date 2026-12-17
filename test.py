@@ -20,7 +20,7 @@ class Test:
         with (self.root / 'demo_data/cases.json').open(encoding='utf-8') as f:
             self.demo = json.load(f)
         self.gallery = self.demo['gallery']
-        # Every demo feature is calculated by the student's/answer's own encoder.
+        # 演示库中的图像和文本向量均由本项目的编码器计算。课程参考向量只用于核对结果。
         self.images = np.concatenate([self.model.encode_image(self.root / 'demo_data' / row['image']) for row in self.gallery])
         self.texts = self.model.encode_text([row['text'] for row in self.gallery])
         self.demo_images = self.images

@@ -1,4 +1,4 @@
-"""Free text, one local image, and an out-of-gallery query."""
+"""测试自由文本搜图、本地图片搜文，以及候选库中没有正确答案的查询。"""
 import json
 from pathlib import Path
 import sys

@@ -4,7 +4,7 @@ from PIL import Image
 
 class PreprocessImage:
     def __call__(self, path):
-        """Provided: OpenCLIP shortest-edge bicubic resize and center crop."""
+        """课程提供。用双三次插值把短边缩放到 224 像素，保持宽高比，再从中心裁出 224×224 的 RGB 图像。"""
         with Image.open(path) as image:
             width, height = image.size
             if width <= height:
@@ -18,15 +18,15 @@ class PreprocessImage:
             return self.to_tensor(image)
 
     def to_tensor(self, image):
-        """Provided: Convert the cropped PIL image to an OpenCLIP input array.
-        Input: RGB PIL image of size (224,224). Output: float32 [1,3,224,224].
-        Step 1: np.array(image,dtype=np.float32) gives [224,224,3]. Divide by 255.
-        Step 2: Transpose axes (2,0,1), producing CHW [3,224,224].
-        Step 3: Create float32 mean=[0.48145466,0.4578275,0.40821073] and
-        std=[0.26862954,0.26130258,0.27577711], each reshaped to [3,1,1].
-        Step 4: Compute (pixels-mean)/std channel by channel using broadcasting.
-        Step 5: Add a leading batch axis; return the normalized batch array.
-        These constants and the provided resize/crop must match both checkpoints.
+        """课程提供。将裁剪后的 PIL 图像转换为 OpenCLIP 所需的输入数组。
+        输入为 224×224 的 RGB 图像，输出为形状 [1,3,224,224] 的 float32 数组。
+        第 1 步　读取像素，得到 [224,224,3] 的浮点数组，像素值除以 255 后落在 0 到 1 之间。
+        第 2 步　按 (2,0,1) 调换轴顺序，将通道放在高、宽之前，得到 [3,224,224]。
+        第 3 步　分别为红、绿、蓝三个通道准备训练时使用的均值和标准差。
+        两个数组都转成 float32，并整理为 [3,1,1]，供同一通道的所有像素共用。
+        第 4 步　利用广播，逐通道计算（像素值 − 均值）÷ 标准差。
+        第 5 步　在最前面增加批次维度，表示本次输入只有一张图。
+        缩放、裁剪和标准化参数都要与模型训练时的设置保持一致。
         """
         pixels = np.array(image, dtype='float32').transpose(2, 0, 1) / np.float32(255)
         mean = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)[:, None, None]

@@ -1,4 +1,4 @@
-"""Independent invariants. These tests do not need demo_data/reference.npz."""
+"""检查各模块应满足的条件，无需读取 demo_data/reference.npz 中的参考结果。"""
 import math
 from pathlib import Path
 import sys
@@ -36,7 +36,7 @@ class Checks(unittest.TestCase):
                 np.testing.assert_array_equal(split[:, h], x[:, :, 64*h:64*(h+1)])
 
     def test_causal_prefix_is_independent_of_future(self):
-        # A bidirectional pass on the same input serves as a positive control.
+        # 只改后半段输入。因果注意力的前半段输出应保持不变，再用双向注意力作对照。
         layer = self.text.blocks[0].attention
         x = self.text.embed(self.model.preprocess_text(['blue train', 'green sky']))[:, :6]
         y = x.copy()
@@ -48,7 +48,7 @@ class Checks(unittest.TestCase):
         self.assertGreater(change(False), 1e-5)
 
     def test_stable_softmax_with_extreme_scores(self):
-        # With Q=K=V=x and identical rows, very large logits should mix identical values.
+        # 令 Q、K、V 都等于 x 且各行相同。即便分数很大，加权平均后也应得到原值。
         from image_encoder import MultiHeadAttention
         eye = np.array([[1, 0], [0, 1]], dtype='float32')
         weights = {'a.in_proj_weight': np.concatenate([eye]*3),
