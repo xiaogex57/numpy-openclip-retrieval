@@ -19,10 +19,10 @@ class Test:
         self.project = self.root.parent
         with (self.root / 'demo_data/cases.json').open(encoding='utf-8') as f:
             self.demo = json.load(f)
-        self.gallery = self.demo['gallery']
+        self.gallery = self.demo['gallery']  # 默认演示库有 10 对记录，编号顺序决定后续图片和文字如何对应。
         # 演示库中的图像和文本向量均由本项目的编码器计算。课程参考向量只用于核对结果。
         self.images = np.concatenate([self.model.encode_image(self.root / 'demo_data' / row['image']) for row in self.gallery])
-        self.texts = self.model.encode_text([row['text'] for row in self.gallery])
+        self.texts = self.model.encode_text([row['text'] for row in self.gallery])  # 候选向量只在启动时计算一次。
         self.demo_images = self.images
         self.demo_texts = self.texts
         if full_gallery:
@@ -41,18 +41,18 @@ class Test:
         else:
             self.image_root = self.root / 'demo_data'
 
-    def text_to_image(self, text, top_k=1):
+    def text_to_image(self, text, top_k=1):  # 文找图只需编码这段新的文字。
         scores = self.model.similarity(self.images, self.model.encode_text(text))[:, 0]
-        return self.results(scores, top_k)
+        return self.results(scores, top_k)  # [:, 0] 把 [10,1] 的唯一一列取出，得到 10 张图的分数。
 
-    def image_to_text(self, image, top_k=1):
+    def image_to_text(self, image, top_k=1):  # 图找文只需编码这张新的图片。
         scores = self.model.similarity(self.model.encode_image(image), self.texts)[0]
-        return self.results(scores, top_k)
+        return self.results(scores, top_k)  # [0] 把 [1,10] 的唯一一行取出，得到 10 段文字的分数。
 
     def results(self, scores, top_k):
         results = []
-        for index in self.model.rank(scores)[:top_k]:
-            row = self.gallery[int(index)]
+        for index in self.model.rank(scores)[:top_k]:  # 先按分数排序，再取前 K 个下标。
+            row = self.gallery[int(index)]  # 用下标回到原始记录，图注和标题来自候选库。
             results.append(dict(score=float(scores[index]), article_id=row['article_id'],
                                 image=str(self.image_root / row['image']), caption=row['caption'],
                                 headline=row['headline'], url=row['url']))
@@ -80,7 +80,7 @@ class Test:
                 kind, value = 'image', value[6:].strip()
             else:
                 value = value.strip('"').strip("'")
-                kind = 'image' if Path(value).is_file() else 'text'
+                kind = 'image' if Path(value).is_file() else 'text'  # 也可以用 image: 或 text: 指定类型。
             value = value.strip('"').strip("'")
             results = self.text_to_image(value) if kind == 'text' else self.image_to_text(value)
             self.show(results, kind)
@@ -97,12 +97,12 @@ class Test:
     def run(self):
         images, texts = self.demo_images, self.demo_texts
         records = self.demo['gallery']
-        with np.load(self.root / 'demo_data/reference.npz', allow_pickle=False) as reference:
+        with np.load(self.root / 'demo_data/reference.npz', allow_pickle=False) as reference:  # 仅在自检时读取参考值。
             np.testing.assert_array_equal(self.model.preprocess_text([row['text'] for row in records]), reference['tokens'])
             np.testing.assert_allclose(images, reference['image_embeddings'], rtol=5e-4, atol=5e-5)
             np.testing.assert_allclose(texts, reference['text_embeddings'], rtol=5e-4, atol=5e-5)
         print('PASS: image/text embeddings agree with teacher FP32 reference')
-        loss = self.model.contrastive_loss(images, texts)
+        loss = self.model.contrastive_loss(images, texts)  # 验证整批图文的配对损失，单次检索不调用此函数。
         assert math.isfinite(loss) and loss >= 0
         print('PASS: symmetric CLIP loss =', loss)
         for case in self.demo['cases']:
@@ -111,7 +111,7 @@ class Test:
                 scores = self.model.similarity(self.images, texts[index:index + 1])[:, 0]
             else:
                 scores = self.model.similarity(images[index:index + 1], self.texts)[0]
-            order = self.model.rank(scores)
+            order = self.model.rank(scores)  # 先排序，再用文章编号核对第一名是否为预期结果。
             assert self.gallery[int(order[0])]['article_id'] == case['expected_article_id'], case['case_id']
             print(case['case_id'], 'PASS', self.gallery[int(order[0])]['headline'])
         print('Passed 10/10 curated examples;', len(self.gallery), 'candidates; this is not dataset accuracy.')
